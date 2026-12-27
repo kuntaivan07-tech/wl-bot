@@ -1,0 +1,16 @@
+for key, label in (
+            ("mint", "  ✦   Новий мінт"),
+            ("wallets", "  ◉   Гаманці"),
+            ("whitelist", "  ★   Whitelist / WL"),
+            ("scanner", "  ◈   DEX / Scanner"),
+            ("exchange", "  ⇄   Біржа / Gas"),
+            ("bridge", "  ⇋   Bridge / Relay"),
+            ("settings", "  ⚙   Мережа / ABI"),
+        ):
+            b = SoftButton(
+                side,
+                label,
+                command=lambda k=key: self._show_page(k),
+                kind="nav_active" if key == "mint" else "nav",
+            )
+            b.pack(fill=tk.X, padx=

@@ -1,0 +1,16 @@
+308|        self._wallet_chip = tk.StringVar(value="0 wallets")
+505|        wchip = self._chip(chips, "◈", textvariable=self._wallet_chip, icon_color=ACCENT2)
+510|        self.lbl_net_chip = None
+514|                    self.lbl_net_chip = g
+515|        if self.lbl_net_chip is None:
+517|            self.lbl_net_chip = tk.Label(chips, text="Network", bg=BG, fg=TEXT)
+539|        self._on_preset()
+541|    def _show_page(self, name: str) -> None:
+1193|        pcb.bind("<<ComboboxSelected>>", self._on_preset)
+1249|    def _on_preset(self, _evt=None) -> None:
+1257|        self.lbl_net_chip.configure(text=preset.name)
+1289|            self._wallet_chip.set(f"{w0[:6]}…{w0[-4:]}  ·  {n}")
+1291|            self._wallet_chip.set("0 wallets")
+1319|        self._wallet_chip.set(f"{len(self.wallets)} wallets")
+1924|                                self._on_preset()
+1932|                                        self._on_preset()

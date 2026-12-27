@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    {
+      "id": "d70a1134",
+      "name": "Drop sniper",
+      "rpc_url": "",
+      "chain_id": 0,
+      "contract": "",
+      "abi_json": "",
+      "function_name": "mint",
+      "args_text": "{quantity}",
+      "quantity": 1,
+      "value": "0",
+      "gas_limit": 300000,
+      "max_fee_gwei": 0.0,
+      "priority_gwei": 0.05,
+      "gas_price_gwei": 0.0,
+      "workers": 1,
+      "delay": 0.3,
+      "group": "ALL",
+      "phase_open_ts": 0.0,
+      "phase_name": "public",
+      "opensea_url": "",
+      "opensea_slug": "",
+      "pre_sim": true,
+      "wait_confirm": true,
+      "confirm_timeout": 180,
+      "use_proxies": false,
+      "notes": "",
+      "created": 1784826136.0092406,
+      "updated": 1784826136.0092406
+    }
+  ]
+}

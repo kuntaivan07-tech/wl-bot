@@ -1,0 +1,21 @@
+def like(self, tweet_url_or_id: str) -> TwActionResult:
+        action = "like"
+        try:
+            tid = parse_tweet_id(tweet_url_or_id)
+            if not tid:
+                raise ValueError("bad tweet id/url")
+            r = self._post(
+                "https://api.x.com/1.1/favorites/create.json",
+                data={"id": tid},
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            ok = r.status_code == 200 or "already" in r.text.lower()
+            detail = f"tweet {tid} · HTTP {r.status_code}"
+            if not ok:
+                detail += f" · {r.text[:140]}"
+            return TwActionResult(
+                self.account.id,
+                self.account.handle,
+                action,
+                ok,
+               

@@ -1,0 +1,120 @@
+457|    def _build_mint_page(self, parent: tk.Widget) -> tk.Frame:
+458|        wrap = tk.Frame(parent, bg=BG)
+459|        sc = ScrollFrame(wrap, bg=BG)
+460|        sc.pack(fill=tk.BOTH, expand=True)
+461|        wrap._scroll = sc  # type: ignore
+462|        page = sc.inner
+463|
+464|        head = tk.Frame(page, bg=BG)
+465|        head.pack(fill=tk.X, padx=28, pady=(22, 8))
+466|        left = tk.Frame(head, bg=BG)
+467|        left.pack(side=tk.LEFT, fill=tk.X, expand=True)
+468|        tk.Label(left, text="MINT CONSOLE", bg=BG, fg=ACCENT2, font=(FONT, 8, "bold")).pack(anchor="w")
+469|        tk.Label(left, text="Створити NFT", bg=BG, fg=TEXT, font=(FONT, 22, "bold")).pack(anchor="w", pady=(2, 0))
+470|        tk.Label(
+471|            left,
+472|            text="Мульти-гаманцевий мінт. Ключі лишаються на цьому ПК.",
+473|            bg=BG,
+474|            fg=MUTED,
+475|            font=(FONT, 10),
+476|        ).pack(anchor="w", pady=(4, 0))
+477|
+478|        body = tk.Frame(page, bg=BG)
+479|        body.pack(fill=tk.BOTH, expand=True, padx=28, pady=(12, 8))
+480|
+481|        left_o, left_c = self._card(body)
+482|        left_o.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
+483|
+484|        ch = tk.Frame(left_c, bg=PANEL, height=52)
+485|        ch.pack(fill=tk.X)
+486|        ch.pack_propagate(False)
+487|        tk.Label(ch, text="Параметри контракту", bg=PANEL, fg=TEXT, font=(FONT, 12, "bold")).pack(
+488|            side=tk.LEFT, padx=18, pady=14
+489|        )
+490|        tk.Label(ch, text="EVM · Multi-wallet", bg=PANEL, fg=MUTED, font=(FONT, 9)).pack(
+491|            side=tk.RIGHT, padx=18
+492|        )
+493|        tk.Frame(left_c, bg=LINE, height=1).pack(fill=tk.X)
+494|
+495|        form = tk.Frame(left_c, bg=PANEL)
+496|        form.pack(fill=tk.BOTH, expand=True, padx=16, pady=16)
+497|        form.columnconfigure(0, weight=1, uniform="f")
+498|        form.columnconfigure(1, weight=1, uniform="f")
+499|
+500|        def cell(r, c, label, colspan=1):
+501|            fr = tk.Frame(form, bg=PANEL)
+502|            fr.grid(row=r, column=c, columnspan=colspan, sticky="nsew", padx=6, pady=7)
+503|            tk.Label(fr, text=label, bg=PANEL, fg="#b7bdc7", font=(FONT, 9, "bold"), anchor="w").pack(fill=tk.X)
+504|            return fr
+505|
+506|        f = cell(0, 0, "Адреса контракту", 2)
+507|        self.var_contract = tk.StringVar()
+508|        SoftEntry(f, textvariable=self.var_contract, mono=True).pack(fill=tk.X, ipady=9, pady=(6, 0))
+509|
+510|        f = cell(1, 0, "Метод / Function")
+511|        self.var_fn = tk.StringVar(value="mint")
+512|        SoftEntry(f, textvariable=self.var_fn, mono=True).pack(fill=tk.X, ipady=9, pady=(6, 0))
+513|
+514|        f = cell(1, 1, "ABI пресет")
+515|        self.var_abi_preset = tk.StringVar(value="mint(uint256 quantity)")
+516|        cb = ttk.Combobox(
+517|            f,
+518|            textvariable=self.var_abi_preset,
+519|            values=list(MINT_ABI_PRESETS.keys()) + ["Custom ABI"],
+520|            state="readonly",
+521|            font=(FONT, 10),
+522|        )
+523|        cb.pack(fill=tk.X, ipady=6, pady=(6, 0))
+524|        cb.bind("<<ComboboxSelected>>", self._on_abi_preset)
+525|
+526|        f = cell(2, 0, "Quantity")
+527|        self.var_qty = tk.StringVar(value="1")
+528|        SoftEntry(f, textvariable=self.var_qty).pack(fill=tk.X, ipady=9, pady=(6, 0))
+529|
+530|        f = cell(2, 1, "Value (ETH / wei)")
+531|        self.var_value = tk.StringVar(value="0")
+532|        SoftEntry(f, textvariable=self.var_value).pack(fill=tk.X, ipady=9, pady=(6, 0))
+533|
+534|        f = cell(3, 0, "Gas limit (0 = auto)")
+535|        self.var_gas = tk.StringVar(value="300000")
+536|        SoftEntry(f, textvariable=self.var_gas).pack(fill=tk.X, ipady=9, pady=(6, 0))
+537|
+538|        f = cell(3, 1, "Delay sec")
+539|        self.var_delay = tk.StringVar(value="0.5")
+540|        SoftEntry(f, textvariable=self.var_delay).pack(fill=tk.X, ipady=9, pady=(6, 0))
+541|
+542|        f = cell(4, 0, "Max fee gwei")
+543|        self.var_max_fee = tk.StringVar(value="0")
+544|        SoftEntry(f, textvariable=self.var_max_fee).pack(fill=tk.X, ipady=9, pady=(6, 0))
+545|
+546|        f = cell(4, 1, "Priority gwei")
+547|        self.var_prio = tk.StringVar(value="0.05")
+548|        SoftEntry(f, textvariable=self.var_prio).pack(fill=tk.X, ipady=9, pady=(6, 0))
+549|
+550|        f = cell(5, 0, "Legacy gasPrice gwei")
+551|        self.var_gas_price = tk.StringVar(value="0")
+552|        SoftEntry(f, textvariable=self.var_gas_price).pack(fill=tk.X, ipady=9, pady=(6, 0))
+553|
+554|        f = cell(5, 1, "Workers")
+555|        self.var_workers = tk.StringVar(value="1")
+556|        SoftEntry(f, textvariable=self.var_workers).pack(fill=tk.X, ipady=9, pady=(6, 0))
+557|
+558|        f = cell(6, 0, "Args (по рядку: {wallet} {quantity})", 2)
+559|        self.txt_args = tk.Text(
+560|            f, height=3, bg=INPUT_BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+561|            highlightthickness=1, highlightbackground=INPUT_BD, highlightcolor=ACCENT,
+562|            font=(MONO, 10), padx=8, pady=8,
+563|        )
+564|        self.txt_args.pack(fill=tk.X, pady=(6, 0))
+565|        self.txt_args.insert("1.0", DEFAULT_ARGS)
+566|
+567|        opts = tk.Frame(form, bg=PANEL)
+568|        opts.grid(row=7, column=0, columnspan=2, sticky="we", padx=6, pady=(10, 4))
+569|        self.var_stop_err = tk.BooleanVar(value=False)
+570|        self.var_dry = tk.BooleanVar(value=True)
+571|
+572|        def switch_row(parent, title, sub, var):
+573|            box = tk.Frame(parent, bg=INPUT_BG, highlightthickness=1, highlightbackground=INPUT_BD)
+574|            box.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
+575|            copy = tk.Frame(box, bg=INPUT_BG)
+576|            copy.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=12, pady=8)

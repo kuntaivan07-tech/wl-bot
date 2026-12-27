@@ -1,0 +1,237 @@
+def _build_mint_page(self, parent: tk.Widget) -> tk.Frame:
+        wrap = tk.Frame(parent, bg=BG)
+        sc = ScrollFrame(wrap, bg=BG)
+        sc.pack(fill=tk.BOTH, expand=True)
+        wrap._scroll = sc  # type: ignore
+        page = sc.inner
+
+        head = tk.Frame(page, bg=BG)
+        head.pack(fill=tk.X, padx=28, pady=(22, 8))
+        left = tk.Frame(head, bg=BG)
+        left.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        tk.Label(left, text="MINT CONSOLE", bg=BG, fg=ACCENT2, font=(FONT, 8, "bold")).pack(anchor="w")
+        tk.Label(left, text="Створити NFT", bg=BG, fg=TEXT, font=(TITLE_FONT, 22)).pack(anchor="w", pady=(2, 0))
+        tk.Label(
+            left,
+            text="Мульти-гаманцевий мінт. Ключі лишаються на цьому ПК.",
+            bg=BG,
+            fg=MUTED,
+            font=(FONT, 10),
+        ).pack(anchor="w", pady=(4, 0))
+
+        body = tk.Frame(page, bg=BG)
+        body.pack(fill=tk.BOTH, expand=True, padx=28, pady=(12, 8))
+
+        left_o, left_c = self._card(body)
+        left_o.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
+
+        ch = tk.Frame(left_c, bg=PANEL, height=52)
+        ch.pack(fill=tk.X)
+        ch.pack_propagate(False)
+        tk.Label(ch, text="Параметри контракту", bg=PANEL, fg=TEXT, font=(FONT, 12, "bold")).pack(
+            side=tk.LEFT, padx=18, pady=14
+        )
+        tk.Label(ch, text="EVM · Multi-wallet", bg=PANEL, fg=MUTED, font=(FONT, 9)).pack(
+            side=tk.RIGHT, padx=18
+        )
+        tk.Frame(left_c, bg=GLOW, height=2).pack(fill=tk.X)
+        tk.Frame(left_c, bg=LINE_SOFT, height=1).pack(fill=tk.X)
+
+        form = tk.Frame(left_c, bg=PANEL)
+        form.pack(fill=tk.BOTH, expand=True, padx=16, pady=16)
+        form.columnconfigure(0, weight=1, uniform="f")
+        form.columnconfigure(1, weight=1, uniform="f")
+
+        def cell(r, c, label, colspan=1):
+            fr = tk.Frame(form, bg=PANEL)
+            fr.grid(row=r, column=c, columnspan=colspan, sticky="nsew", padx=6, pady=7)
+            tk.Label(fr, text=label, bg=PANEL, fg="#b7bdc7", font=(FONT, 9, "bold"), anchor="w").pack(fill=tk.X)
+            return fr
+
+        f = cell(0, 0, "OpenSea URL", 2)
+        osrow = tk.Frame(f, bg=PANEL)
+        osrow.pack(fill=tk.X, pady=(6, 0))
+        self.var_opensea_url = tk.StringVar()
+        SoftEntry(osrow, textvariable=self.var_opensea_url, mono=True).pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=9)
+        SoftButton(osrow, "З OpenSea", command=self._fetch_opensea, kind="accent").pack(side=tk.LEFT, padx=(8, 0))
+        self.var_opensea_key = tk.StringVar()
+        f = cell(1, 0, "OpenSea API key (optional)", 2)
+        SoftEntry(f, textvariable=self.var_opensea_key, mono=True).pack(fill=tk.X, ipady=9, pady=(6, 0))
+        self.lbl_opensea = tk.Label(form, text="Paste collection/asset link → auto contract/chain", bg=PANEL, fg=MUTED, font=(FONT, 8), anchor="w")
+        self.lbl_opensea.grid(row=2, column=0, columnspan=2, sticky="we", padx=6, pady=(0, 4))
+        f = cell(3, 0, "Адреса контракту", 2)
+        self.var_contract = tk.StringVar()
+        SoftEntry(f, textvariable=self.var_contract, mono=True).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(4, 0, "Метод / Function")
+        self.var_fn = tk.StringVar(value="mint")
+        SoftEntry(f, textvariable=self.var_fn, mono=True).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(4, 1, "ABI пресет")
+        self.var_abi_preset = tk.StringVar(value="mint(uint256 quantity)")
+        cb = ttk.Combobox(
+            f,
+            textvariable=self.var_abi_preset,
+            values=list(MINT_ABI_PRESETS.keys()) + ["Custom ABI"],
+            state="readonly",
+            font=(FONT, 10),
+        )
+        cb.pack(fill=tk.X, ipady=6, pady=(6, 0))
+        cb.bind("<<ComboboxSelected>>", self._on_abi_preset)
+
+        f = cell(5, 0, "Quantity")
+        self.var_qty = tk.StringVar(value="1")
+        SoftEntry(f, textvariable=self.var_qty).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(5, 1, "Value (ETH / wei)")
+        self.var_value = tk.StringVar(value="0")
+        SoftEntry(f, textvariable=self.var_value).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(6, 0, "Gas limit (0 = auto)")
+        self.var_gas = tk.StringVar(value="300000")
+        SoftEntry(f, textvariable=self.var_gas).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(6, 1, "Delay sec")
+        self.var_delay = tk.StringVar(value="0.5")
+        SoftEntry(f, textvariable=self.var_delay).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(7, 0, "Max fee gwei")
+        self.var_max_fee = tk.StringVar(value="0")
+        SoftEntry(f, textvariable=self.var_max_fee).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(7, 1, "Priority gwei")
+        self.var_prio = tk.StringVar(value="0.05")
+        SoftEntry(f, textvariable=self.var_prio).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(8, 0, "Legacy gasPrice gwei")
+        self.var_gas_price = tk.StringVar(value="0")
+        SoftEntry(f, textvariable=self.var_gas_price).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(8, 1, "Workers")
+        self.var_workers = tk.StringVar(value="1")
+        SoftEntry(f, textvariable=self.var_workers).pack(fill=tk.X, ipady=9, pady=(6, 0))
+
+        f = cell(9, 0, "Args (по рядку: {wallet} {quantity})", 2)
+        self.txt_args = tk.Text(
+            f, height=3, bg=INPUT_BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+            highlightthickness=1, highlightbackground=INPUT_BD, highlightcolor=ACCENT,
+            font=(MONO, 10), padx=8, pady=8,
+        )
+        self.txt_args.pack(fill=tk.X, pady=(6, 0))
+        self.txt_args.insert("1.0", DEFAULT_ARGS)
+
+        opts = tk.Frame(form, bg=PANEL)
+        opts.grid(row=10, column=0, columnspan=2, sticky="we", padx=6, pady=(10, 4))
+        self.var_stop_err = tk.BooleanVar(value=False)
+        self.var_dry = tk.BooleanVar(value=True)
+
+        def switch_row(parent, title, sub, var):
+            box = tk.Frame(parent, bg=INPUT_BG, highlightthickness=1, highlightbackground=INPUT_BD)
+            box.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
+            copy = tk.Frame(box, bg=INPUT_BG)
+            copy.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=12, pady=8)
+            tk.Label(copy, text=title, bg=INPUT_BG, fg=TEXT, font=(FONT, 10, "bold"), anchor="w").pack(anchor="w")
+            tk.Label(copy, text=sub, bg=INPUT_BG, fg=MUTED, font=(FONT, 8), anchor="w").pack(anchor="w")
+            ttk.Checkbutton(box, variable=var).pack(side=tk.RIGHT, padx=12)
+
+        switch_row(opts, "Stop on error", "Зупинити чергу після фейлу", self.var_stop_err)
+        switch_row(opts, "Dry-run", "Симуляція без send", self.var_dry)
+        self.var_use_proxy = tk.BooleanVar(value=False)
+        self.var_proxy_strict = tk.BooleanVar(value=True)
+        opts2 = tk.Frame(form, bg=PANEL)
+        opts2.grid(row=11, column=0, columnspan=2, sticky="we", padx=6, pady=(4, 4))
+        switch_row(opts2, "Use proxies", "Webshare HTTP proxies (optional)", self.var_use_proxy)
+        switch_row(opts2, "1 wallet = 1 proxy", "Strict unique proxy per wallet", self.var_proxy_strict)
+        f = cell(12, 0, "Webshare proxies (host:port:user:pass — one per line)", 2)
+        self.txt_proxies = tk.Text(
+            f, height=4, bg=INPUT_BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+            highlightthickness=1, highlightbackground=INPUT_BD, highlightcolor=ACCENT,
+            font=(MONO, 9), padx=8, pady=8,
+        )
+        self.txt_proxies.pack(fill=tk.X, pady=(6, 0))
+        pxbtns = tk.Frame(f, bg=PANEL)
+        pxbtns.pack(fill=tk.X, pady=(6, 0))
+        SoftButton(pxbtns, "Import proxies file", command=self._import_proxies_file, kind="ghost").pack(side=tk.LEFT, padx=(0, 6))
+        SoftButton(pxbtns, "Test first proxy", command=self._test_first_proxy, kind="ghost").pack(side=tk.LEFT, padx=6)
+        self.lbl_proxy_status = tk.Label(f, text="Webshare: host:port:user:pass  ·  OFF by default  ·  optional for 1 mint/IP", bg=PANEL, fg=MUTED, font=(FONT, 8), anchor="w")
+        self.lbl_proxy_status.pack(fill=tk.X, pady=(4, 0))
+
+        right_o, right_c = self._card(body)
+        right_o.pack(side=tk.LEFT, fill=tk.BOTH, expand=False, padx=(10, 0))
+        right_o.configure(width=400)
+        right_o.pack_propagate(False)
+
+        rh = tk.Frame(right_c, bg=PANEL, height=52)
+        rh.pack(fill=tk.X)
+        rh.pack_propagate(False)
+        tk.Label(rh, text="Підсумок / Preview", bg=PANEL, fg=TEXT, font=(FONT, 12, "bold")).pack(
+            side=tk.LEFT, padx=18, pady=14
+        )
+        tk.Label(rh, text="Live", bg=PANEL, fg=MUTED, font=(FONT, 9)).pack(side=tk.RIGHT, padx=18)
+        tk.Frame(right_c, bg=GLOW, height=2).pack(fill=tk.X)
+        tk.Frame(right_c, bg=LINE_SOFT, height=1).pack(fill=tk.X)
+
+        prev = tk.Frame(right_c, bg=PANEL)
+        prev.pack(fill=tk.BOTH, expand=True, padx=16, pady=16)
+
+        orb = tk.Canvas(prev, height=200, bg="#151820", highlightthickness=1, highlightbackground="#3b404a")
+        orb.pack(fill=tk.X)
+        self._draw_orb(orb)
+
+        meta = tk.Frame(prev, bg=PANEL)
+        meta.pack(fill=tk.X, pady=(14, 6))
+        tk.Label(meta, text="Si4enn Soft Drop", bg=PANEL, fg=TEXT, font=(FONT, 12, "bold")).pack(side=tk.LEFT)
+        tk.Label(
+            meta, text="LOCAL", bg=PANEL, fg="#aaa2ed", font=(MONO, 8),
+            highlightthickness=1, highlightbackground="#343945", padx=8, pady=3,
+        ).pack(side=tk.RIGHT)
+
+        tk.Label(
+            prev, text="Підпис локальний · RPC твій · без кастоді",
+            bg=PANEL, fg=MUTED, font=(FONT, 9), anchor="w",
+        ).pack(fill=tk.X)
+        tk.Frame(prev, bg=LINE, height=1).pack(fill=tk.X, pady=14)
+
+        def sum_row(k, var, green=False):
+            row = tk.Frame(prev, bg=PANEL)
+            row.pack(fill=tk.X, pady=4)
+            tk.Label(row, text=k, bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(side=tk.LEFT)
+            tk.Label(
+                row, textvariable=var, bg=PANEL, fg=GREEN if green else TEXT,
+                font=(FONT, 10, "bold"),
+            ).pack(side=tk.RIGHT)
+
+        sum_row("Гаманців", self.var_sum_w)
+        sum_row("Σ balance", self.var_sum_bal, green=True)
+        sum_row("Контракт", self.var_sum_contract)
+
+        self.btn_start = SoftButton(prev, "Перевірити та мінтити", command=self._start_mint, kind="accent")
+        self.btn_start.pack(fill=tk.X, pady=(16, 8))
+        self.btn_stop = SoftButton(prev, "■  Стоп", command=self._stop_mint, kind="danger")
+        self.btn_stop.pack(fill=tk.X, pady=4)
+        self.btn_stop.set_enabled(False)
+        SoftButton(prev, "Оновити баланси", command=self._refresh_balances, kind="ghost").pack(fill=tk.X, pady=4)
+        SoftButton(prev, "Зберегти / Завантажити конфіг", command=self._config_menu, kind="ghost").pack(fill=tk.X, pady=4)
+        tk.Label(prev, text="🔒  Ключі не залишають цей пристрій", bg=PANEL, fg="#69717e", font=(FONT, 8)).pack(pady=(10, 0))
+
+        log_o, log_c = self._card(page)
+        log_o.pack(fill=tk.X, padx=28, pady=(8, 24))
+        lh = tk.Frame(log_c, bg=PANEL, height=48)
+        lh.pack(fill=tk.X)
+        lh.pack_propagate(False)
+        tk.Label(lh, text="Локальний журнал", bg=PANEL, fg=TEXT, font=(FONT, 12, "bold")).pack(
+            side=tk.LEFT, padx=18, pady=12
+        )
+        tk.Label(lh, text="Live · Auto-scroll", bg=PANEL, fg=MUTED, font=(FONT, 9)).pack(
+            side=tk.RIGHT, padx=18
+        )
+        tk.Frame(log_c, bg=LINE, height=1).pack(fill=tk.X)
+        self.txt_log = tk.Text(
+            log_c, height=10, bg="#0e1014", fg="#8f97a5", insertbackground=TEXT,
+            relief="flat", font=(MONO, 9), padx=14, pady=12, wrap="word",
+        )
+        self.txt_log.pack(fill=tk.BOTH, expand=True)
+        self.txt_log.configure(state=tk.DISABLED)
+        self.txt_log.tag_configure("ok", foreground=GREEN)
+        self.txt_log.tag_configure("warn", foreground=ORANGE)
+        self.txt_log.tag_configure("err", foregr

@@ -1,0 +1,95 @@
+"""Si4enn Soft — multi-wallet NFT mint desktop shell."""
+
+from __future__ import annotations
+
+import json
+import queue
+import threading
+import tkinter as tk
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+from typing import Callable, Dict, List, Optional
+
+from web3 import Web3
+
+from .exchange import NETWORK_HINTS, ExchangeConfig, test_exchange, withdraw_to_wallets
+from .bridge import (
+    BRIDGE_CHAINS,
+    DEFAULT_RPC,
+    bridge_many,
+    chain_label_for_id,
+    eth_to_wei,
+    get_quote,
+    list_bridge_chain_labels,
+    open_relay_web_url,
+    parse_chain_label,
+    suggest_exchange_network,
+    wei_to_eth_str,
+)
+from .captcha import CaptchaConfig, CaptchaService
+from .whitelist import WhitelistConfig, register_many
+from .scanner import EVENT_PRESETS, ActivityScanner, ScanConfig
+from .opensea import enrich_opensea
+from .nft import NftScanResult, format_nft_summary, scan_many
+from .minter import MintConfig, Minter, parse_value_to_wei
+from .proxies import assign_proxies, load_proxies_from_file, parse_proxy_text, test_proxy_ip
+from .networks import MINT_ABI_PRESETS, NETWORKS
+from .wallets import (
+    Wallet,
+    export_wallets,
+    generate_wallets,
+    load_wallets_from_file,
+    parse_private_keys_text,
+    summarize_wallets,
+)
+
+BG = "#0c0d10"
+PANEL = "#14161c"
+RAISED = "#1a1d26"
+LINE = "#262a35"
+LINE_SOFT = "#1e222c"
+TEXT = "#f3f5fa"
+MUTED = "#8b93a3"
+ACCENT = "#7c6cf2"
+ACCENT2 = "#a89bff"
+ACCENT_DIM = "#3d356e"
+GREEN = "#5ee0a0"
+ORANGE = "#f0b06a"
+RED = "#f07a72"
+SIDEBAR = "#0f1117"
+INPUT_BG = "#0e1016"
+INPUT_BD = "#2a2f3c"
+TITLEBAR = "#0e1016"
+GLOW = "#221f3a"
+CHIP_BG = "#161922"
+
+APP_NAME = "Si4enn Soft"
+APP_SUB = "NFT MULTI-MINTER"
+APP_TITLE = "Si4enn Soft — NFT Minter"
+DEFAULT_ARGS = "{quantity}"
+MONO = "Cascadia Mono"
+
+def _pick_font(preferred: list[str], fallback: str) -> str:
+    """Pick first installed Tk font from preferred list."""
+    try:
+        import tkinter as _tk
+
+        r = _tk.Tk()
+        r.withdraw()
+        families = set(r.tk.call("font", "families"))
+        r.destroy()
+        for name in preferred:
+            if name in families:
+                return name
+    except Exception:
+        pass
+    return fallback
+
+
+FONT = _pick_font(
+    ["Bahnschrift", "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Calibri"],
+    "Segoe UI",
+)
+MONO = _pick_font(
+    ["Cascadia Mono", "Cascadia Code", "Consolas", "Lucida Console"],

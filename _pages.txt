@@ -1,0 +1,7 @@
+self.pages: Dict[str, tk.Frame] = {
+            "mint": self._build_mint_page(self.page_host),
+            "wallets": self._build_wallets_page(self.page_host),
+            "scanner": self._build_scanner_page(self.page_host),
+            "exchange": self._build_exchange_page(self.page_host),
+            "bridge": self._build_bridge_page(self.page_host),
+            "settings": self._build_settings_

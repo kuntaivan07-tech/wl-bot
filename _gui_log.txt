@@ -1,0 +1,13 @@
+def log(self, msg: str, tag: str = "") -> None:
+        self._log_q.put((msg, tag))
+
+    def _drain_logs(self) -> None:
+        try:
+            while True:
+                item = self._log_q.get_nowait()
+                msg, tag = item if isinstance(item, tuple) else (item, "")
+                self.txt_log.configure(state=tk.NORMAL)
+                if not tag:
+                    low = msg.lower()
+                    if "success" in low or "ok ·" in low or "done" in low:
+                       

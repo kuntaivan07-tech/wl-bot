@@ -1,0 +1,20 @@
+{
+  "preset": "Robinhood Chain (custom RPC)",
+  "rpc": "https://YOUR_ROBINHOOD_OR_EVM_RPC",
+  "chain_id": "0",
+  "contract": "0xYourNftContract",
+  "abi_preset": "mint(uint256 quantity)",
+  "function": "mint",
+  "quantity": "1",
+  "value": "0",
+  "gas_limit": "300000",
+  "max_fee_gwei": "0",
+  "priority_gwei": "0.05",
+  "gas_price_gwei": "0",
+  "delay": "0.5",
+  "workers": "1",
+  "stop_on_error": false,
+  "dry_run": true,
+  "args": "{quantity}",
+  "abi": "[{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"quantity\",\"type\":\"uint256\"}],\"name\":\"mint\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"}]"
+}

@@ -1,0 +1,15 @@
+chains=68
+  1 Ethereum ethereum
+  10 Optimism optimism
+  25 Cronos cronos
+  56 BNB bsc
+  100 Gnosis gnosis
+  130 Unichain unichain
+  137 Polygon polygon
+  143 Monad monad
+POST /quote/v2 -> 200 type=dict
+{'steps': [{'id': 'deposit', 'action': 'Confirm transaction in your wallet', 'description': 'Depositing funds to the relayer to execute the swap for ETH', 'kind': 'transaction', 'items': [{'status': 'incomplete', 'data': {'from': '0x0000000000000000000000000000000000000001', 'to': '0x4cd00e387622c35bddb9b4c962c136462338bc31', 'data': '0x49290c1c0000000000000000000000000000000000000000000000000000000000000001641e42e7070bf6c00a2a641d99f00329284a7c5c9d6df0217c6b986ed55a0862', 'value': '1000000000000000', 'chainId': 1, 'gas': '32415', 'maxFeePerGas': '50463542', 'maxPriorityFeePerGas': '18000000'}
+POST /quote -> 200 type=dict
+{'steps': [{'id': 'deposit', 'action': 'Confirm transaction in your wallet', 'description': 'Depositing funds to the relayer to execute the swap for ETH', 'kind': 'transaction', 'items': [{'status': 'incomplete', 'data': {'from': '0x0000000000000000000000000000000000000001', 'to': '0x4cd00e387622c35bddb9b4c962c136462338bc31', 'data': '0x49290c1c0000000000000000000000000000000000000000000000000000000000000001a098082f655a01550f879100d75ea935d580a9c966f4c3ba287875f81f71772c', 'value': '1000000000000000', 'chainId': 1, 'gas': '32415', 'maxFeePerGas': '50463542', 'maxPriorityFeePerGas': '18000000'}
+POST /execute/swap -> 200 type=dict
+{'steps': [{'id': 'deposit', 'action': 'Confirm transaction in your wallet', 'description': 'Depositing funds to the relayer to execute the swap for ETH', 'kind': 'transaction', 'requestId': '0xd530ddf398d2c6d6d4e741e83213bfa7670be18751b7bb1658f8bd566dc54347', 'items': [{'status': 'incomplete', 'data': {'from': '0x0000000000000000000000000000000000000001', 'to': '0x4cd00e387622c35bddb9b4c962c136462338bc31', 'data': '0x49290c1c0000000000000000000000000000000000000000000000000000000000000001ce93675bc6b4b4d09f0aa02a010c02db671dcb6165993d387b678cf0792cf536', 'value': '1000000000000000', 'chainId':

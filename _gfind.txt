@@ -1,0 +1,28 @@
+19|from .minter import MintConfig, Minter, parse_value_to_wei
+551|        self.var_delay = tk.StringVar(value="0.5")
+552|        SoftEntry(f, textvariable=self.var_delay).pack(fill=tk.X, ipady=9, pady=(6, 0))
+566|        f = cell(8, 1, "Workers")
+567|        self.var_workers = tk.StringVar(value="1")
+568|        SoftEntry(f, textvariable=self.var_workers).pack(fill=tk.X, ipady=9, pady=(6, 0))
+582|        self.var_dry = tk.BooleanVar(value=True)
+594|        switch_row(opts, "Dry-run", "Симуляція без send", self.var_dry)
+644|        self.btn_start = SoftButton(prev, "Перевірити та мінтити", command=self._start_mint, kind="accent")
+1226|                with ThreadPoolExecutor(max_workers=12) as pool:
+1373|            stop_on_error=bool(self.var_ex_stop.get()),
+1730|    def _collect_config(self) -> MintConfig:
+1734|        return MintConfig(
+1747|            delay_seconds=float(self.var_delay.get().strip() or "0"),
+1748|            max_workers=int(self.var_workers.get().strip() or "1"),
+1749|            stop_on_error=bool(self.var_stop_err.get()),
+1750|            dry_run=bool(self.var_dry.get()),
+1784|            "delay": self.var_delay.get(),
+1785|            "workers": self.var_workers.get(),
+1786|            "stop_on_error": self.var_stop_err.get(),
+1787|            "dry_run": self.var_dry.get(),
+1812|            self.var_delay.set(str(data.get("delay", "0.5")))
+1813|            self.var_workers.set(str(data.get("workers", "1")))
+1814|            self.var_stop_err.set(bool(data.get("stop_on_error", False)))
+1815|            self.var_dry.set(bool(data.get("dry_run", False)))
+1825|    def _start_mint(self) -> None:
+1864|                results = minter.mint_many(self.wallets)
+1891|    def _mint_finished(self) -> None:

@@ -1,0 +1,6 @@
+def _show_page(self, name: str) -> None:
+        self._page = name
+        titles = {"mint": "Новий мінт", "wallets": "Гаманці", "scanner": "DEX / Scanner", "exchange": "Біржа / Gas", "bridge": "Bridge / Relay", "settings": "Мережа / ABI"}
+        self._crumb.set(titles.get(name, name))
+        for k, fr in self.pages.items():
+            if k == n
